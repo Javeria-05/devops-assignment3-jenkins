@@ -1,0 +1,48 @@
+name: fa23-bse-063-jenkins
+
+services:
+  jenkins-controller:
+    image: jenkins/jenkins:lts-jdk17
+    container_name: fa23-bse-063-jenkins-controller
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - fa23-bse-063-jenkins-home:/var/jenkins_home
+    networks:
+      - fa23-bse-063-jenkins-network
+    cpus: 1.5
+    mem_limit: 1536m
+    restart: unless-stopped
+
+  jenkins-agent:
+    build: ./agent
+    image: fa23-bse-063-jenkins-agent-image
+    container_name: fa23-bse-063-jenkins-agent
+    environment:
+      JENKINS_URL: http://fa23-bse-063-jenkins-controller:8080
+      JENKINS_AGENT_NAME: fa23-bse-063-linux
+      JENKINS_SECRET: ${JENKINS_AGENT_SECRET:-}
+      JENKINS_WEB_SOCKET: "true"
+      JENKINS_AGENT_WORKDIR: /home/jenkins/agent
+    volumes:
+      - fa23-bse-063-agent-workspace:/home/jenkins/agent
+    networks:
+      - fa23-bse-063-jenkins-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    cpus: 1.0
+    mem_limit: 1g
+    depends_on:
+      - jenkins-controller
+    restart: unless-stopped
+
+volumes:
+  fa23-bse-063-jenkins-home:
+    name: fa23-bse-063-jenkins-home
+  fa23-bse-063-agent-workspace:
+    name: fa23-bse-063-agent-workspace
+
+networks:
+  fa23-bse-063-jenkins-network:
+    name: fa23-bse-063-jenkins-network

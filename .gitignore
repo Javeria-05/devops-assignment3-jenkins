@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+submissions.json
+report.xml
+report.json
+summary.txt
+receiver/test-report.json
+receiver/reports/
+venv/
+jenkins/.env
