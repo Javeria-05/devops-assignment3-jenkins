@@ -50,21 +50,27 @@ Reports are saved to `receiver/test-report.json` (latest) and `receiver/reports/
 
 ## Jenkins Setup (Docker Desktop, Windows 11)
 
-1. Start the Controller:
+The Controller is configured automatically with **Jenkins Configuration as Code (JCasC)** (`jenkins/controller/casc.yaml`):
+
+- Built-in node executors set to **0** (the Controller never runs builds)
+- Admin user `admin` (password read from `jenkins/admin-login.txt`, not committed)
+- Permanent agent node `fa23-bse-063-linux`, label `fa23-bse-063-linux`, 1 executor, remote root `/home/jenkins/agent`, inbound over WebSocket
+- Pipeline job `fa23-bse-063-assignment-pipeline` (Pipeline script from SCM, branch `main`, `Jenkinsfile`) with SCM polling every minute
+
+The Agent image (`jenkins/agent/Dockerfile`) adds Python 3 and Git to `jenkins/inbound-agent`. On start, `start-agent.sh` fetches the node secret from the Controller and connects automatically.
+
+1. Create `jenkins/admin-login.txt` (see `admin-login.example.txt`):
+   ```
+   JENKINS_ADMIN_PASSWORD=<your password>
+   ```
+2. Build and start both containers:
    ```bash
    cd jenkins
-   docker compose up -d jenkins-controller
-   docker exec fa23-bse-063-jenkins-controller cat /var/jenkins_home/secrets/initialAdminPassword
+   docker compose up -d --build
    ```
-2. Open http://localhost:8080, unlock Jenkins, install suggested plugins and create the admin user.
-3. **Manage Jenkins → Nodes → Built-In Node → Configure:** set *Number of executors* to `0`.
-4. **Manage Jenkins → Nodes → New Node:** name `fa23-bse-063-linux`, Permanent Agent, executors `1`, remote root `/home/jenkins/agent`, label `fa23-bse-063-linux`, launch method *Launch agent by connecting it to the controller* (Use WebSocket).
-5. Copy the agent secret from the node page into `jenkins/.env`:
-   ```
-   JENKINS_AGENT_SECRET=<secret>
-   ```
-6. Start the Agent: `docker compose up -d --build jenkins-agent`
-7. **New Item → Pipeline** `fa23-bse-063-assignment-pipeline` → *Pipeline script from SCM* → Git → this repository URL, branch `*/main`, script path `Jenkinsfile`. Run **Build Now** once so that SCM polling is activated.
+3. Open http://localhost:8081 and sign in as `admin`.
+
+Helper scripts for Windows are in the `run/` folder (`start-jenkins.bat`, `4-start-receiver.bat`, `stop-agent.bat`, `start-agent.bat`, `show-stats.bat`, ...).
 
 ## Pipeline Stages
 

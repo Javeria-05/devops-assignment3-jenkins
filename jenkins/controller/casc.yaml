@@ -1,0 +1,64 @@
+jenkins:
+  systemMessage: "CSC418 Assignment 3 - Jenkins Controller (FA23-BSE-063). Built-in node has 0 executors; builds run on agent fa23-bse-063-linux."
+  numExecutors: 0
+  mode: EXCLUSIVE
+  slaveAgentPort: 50000
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          name: "Javeria Irum"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  nodes:
+    - permanent:
+        name: "fa23-bse-063-linux"
+        nodeDescription: "Docker agent container fa23-bse-063-jenkins-agent"
+        labelString: "fa23-bse-063-linux"
+        numExecutors: 1
+        mode: NORMAL
+        remoteFS: "/home/jenkins/agent"
+        launcher:
+          inbound:
+            webSocket: true
+        retentionStrategy: "always"
+
+security:
+  globalJobDslSecurityConfiguration:
+    useScriptSecurity: false
+
+unclassified:
+  location:
+    url: "http://localhost:8081/"
+
+jobs:
+  - script: |
+      pipelineJob('fa23-bse-063-assignment-pipeline') {
+        description('Assignment Submission Portal CI pipeline (FA23-BSE-063). Runs on agent label fa23-bse-063-linux.')
+        properties {
+          pipelineTriggers {
+            triggers {
+              pollSCM {
+                scmpoll_spec('* * * * *')
+              }
+            }
+          }
+        }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote {
+                  url('https://github.com/Javeria-05/devops-assignment3-jenkins.git')
+                }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(true)
+          }
+        }
+      }

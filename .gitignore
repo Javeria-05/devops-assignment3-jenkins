@@ -7,4 +7,5 @@ summary.txt
 receiver/test-report.json
 receiver/reports/
 venv/
-jenkins/.env
+jenkins/admin-login.txt
+run/output/

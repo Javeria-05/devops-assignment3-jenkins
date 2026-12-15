@@ -2,11 +2,13 @@ name: fa23-bse-063-jenkins
 
 services:
   jenkins-controller:
-    image: jenkins/jenkins:lts-jdk17
+    build: ./controller
+    image: fa23-bse-063-jenkins-controller-image
     container_name: fa23-bse-063-jenkins-controller
+    env_file:
+      - ./admin-login.txt
     ports:
-      - "8080:8080"
-      - "50000:50000"
+      - "127.0.0.1:8081:8080"
     volumes:
       - fa23-bse-063-jenkins-home:/var/jenkins_home
     networks:
@@ -22,9 +24,10 @@ services:
     environment:
       JENKINS_URL: http://fa23-bse-063-jenkins-controller:8080
       JENKINS_AGENT_NAME: fa23-bse-063-linux
-      JENKINS_SECRET: ${JENKINS_AGENT_SECRET:-}
       JENKINS_WEB_SOCKET: "true"
       JENKINS_AGENT_WORKDIR: /home/jenkins/agent
+    env_file:
+      - ./admin-login.txt
     volumes:
       - fa23-bse-063-agent-workspace:/home/jenkins/agent
     networks:
