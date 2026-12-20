@@ -103,3 +103,4 @@ docker stop fa23-bse-063-jenkins-agent      # stop the agent (builds wait in the
 docker start fa23-bse-063-jenkins-agent     # restart the agent (queued build runs)
 docker exec fa23-bse-063-jenkins-agent ls /home/jenkins/agent/workspace
 ```
+
